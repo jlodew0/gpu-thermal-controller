@@ -1,0 +1,24 @@
+[Unit]
+Description=GPU thermal guest telemetry sender
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/gpu-thermal-manager/current
+ExecStart=/usr/bin/python3 -B /opt/gpu-thermal-manager/current/agent.py
+LoadCredential=agent-token:/etc/gpu-thermal-manager/agent-token
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ReadOnlyPaths=/sys
+ProtectKernelModules=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

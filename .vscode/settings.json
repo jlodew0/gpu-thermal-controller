@@ -1,0 +1,13 @@
+{
+  "files.associations": {
+    "*.h": "c"
+  },
+  "files.exclude": {
+    ".tools": true
+  },
+  "search.exclude": {
+    ".tools": true,
+    "build": true
+  },
+  "C_Cpp.intelliSenseCachePath": "${workspaceFolder}/.tools/intellisense"
+}

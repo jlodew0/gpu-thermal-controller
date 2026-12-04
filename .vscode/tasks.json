@@ -1,0 +1,145 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build firmware",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-B",
+        "scripts/project.py",
+        "build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Clean firmware",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-B",
+        "scripts/project.py",
+        "clean"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Rebuild firmware",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-B",
+        "scripts/project.py",
+        "rebuild"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "List available serial ports",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-B",
+        "scripts/project.py",
+        "list"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Upload firmware",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-B",
+        "scripts/project.py",
+        "upload",
+        "--port",
+        "${input:comPort}",
+        "--baud",
+        "${input:bootBaud}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Open serial monitor",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-B",
+        "scripts/project.py",
+        "monitor",
+        "--port",
+        "${input:comPort}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run automated tests",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-B",
+        "scripts/project.py",
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Firmware size report",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-B",
+        "scripts/project.py",
+        "size"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "comPort",
+      "type": "promptString",
+      "description": "Verified board COM port (see List available serial ports)",
+      "default": "COM4"
+    },
+    {
+      "id": "bootBaud",
+      "type": "pickString",
+      "description": "Verified bootloader baud rate",
+      "options": [
+        "57600",
+        "115200",
+        "19200"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[Unit]
+Description=GPU thermal monitoring and guest telemetry receiver
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+SupplementaryGroups=dialout
+StateDirectory=gpu-thermal-manager
+StateDirectoryMode=0700
+WorkingDirectory=/opt/gpu-thermal-manager/current
+ExecStart=/usr/bin/python3 -B /opt/gpu-thermal-manager/current/server.py
+Restart=on-failure
+RestartSec=3
+LoadCredential=dashboard-password:/etc/gpu-thermal-manager/dashboard-password
+LoadCredential=agent-token:/etc/gpu-thermal-manager/agent-token
+LoadCredential=tls-key:/etc/gpu-thermal-manager/host.key
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ReadOnlyPaths=/sys
+ProtectKernelModules=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

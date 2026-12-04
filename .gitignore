@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.tools/
+build/
+.local/
+*.sqlite*
+*.key
+*.pem
+config.json
+guest.json
+host.crt

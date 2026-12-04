@@ -1,0 +1,1 @@
+[1796120610.525745, 1796120609.7284467, 33, 28.962, 0, {"reason": "", "status": "OK AUTOMATIC NONE req=35 applied=35 uptime_ms=2603078 temp=33 age_ms=72 reset_flags=5", "rpm": 1839, "fault": 0, "filtered_rpm": 1839, "tach_flag": "", "rejected_high_samples": 4, "verified_config": "OK min=35 offline=100 hyst=2 curve=35,35,35,40,50,60,75,90,100"}]

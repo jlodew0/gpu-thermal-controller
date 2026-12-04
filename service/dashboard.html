@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z4 thermal monitor</title>
+<style>
+:root{color-scheme:dark;font-family:"IBM Plex Mono",ui-monospace,monospace;background:#11191c;color:#e1e9e7}
+body{max-width:1180px;margin:auto;padding:22px}header,.bar{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1,h2{font-family:"Inter",system-ui,sans-serif;letter-spacing:-.035em}h1{font-size:clamp(1.9rem,4vw,3rem);margin:12px 0}
+h2{font-size:1.2rem}section{margin:16px 0;padding:14px 20px;background:#1a2529;border:1px solid #34474b;border-radius:9px}
+#safety{border-left:5px solid #e4ae65}#connection,#status,small{color:#aac6c1}#alarms{color:#ffd399;line-height:1.55}
+table{border-collapse:collapse;width:100%;font-size:.84rem}td,th{border-bottom:1px solid #354246;padding:7px;text-align:left;overflow-wrap:anywhere}
+th{color:#a4bcb7}select{padding:6px;max-width:100%}canvas{width:100%;height:145px}#reading{color:#9ce2c2}
+@media(max-width:650px){body{padding:8px}section{padding:10px}td,th{padding:4px}}
+</style>
+<header><h1>Z4 thermal monitor</h1><span id="connection" role="status">Connecting…</span></header>
+<section id="safety"><strong id="safe">Cooling status unknown</strong><p id="status"></p>
+<details open><summary id="alarmTitle">Sensor health</summary><ul id="alarms"></ul></details></section>
+<section><div class="bar"><h2>History</h2><div><select id="metric" aria-label="Sensor"></select>
+<select id="hours" aria-label="History duration"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option><option value="168">7 days</option></select></div></div>
+<canvas id="chart" aria-label="Selected sensor history"></canvas><small id="reading"></small></section>
+<section><h2>Live sensors</h2><table><thead><tr><th>Sensor</th><th>Device</th><th>Metric</th><th>Value</th></tr></thead><tbody id="rows"></tbody></table></section>
+<script>
+const el=id=>document.getElementById(id); let keys='', seq=0, lastHistory=0;
+const fetchData=async url=>{const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(4500)});if(!r.ok)throw Error(r.status);return r.json()};
+async function history(){
+  const tag=++seq, key=el('metric').value, span=Number(el('hours').value)*3600, ctx=el('chart').getContext('2d');
+  const w=ctx.canvas.width=Math.max(1,ctx.canvas.clientWidth*devicePixelRatio), h=ctx.canvas.height=145*devicePixelRatio;
+  if(!key){el('reading').textContent='No sensor selected';return}
+  try {
+    const pts=await fetchData('/api/history?sensor='+encodeURIComponent(key)+'&hours='+el('hours').value);
+    if(tag!==seq)return;
+    const vals=pts.map(p=>p[1]).filter(Number.isFinite); if(!vals.length){el('reading').textContent='No samples in this interval';return}
+    const lo=Math.min(...vals), hi=Math.max(...vals), end=Date.now()/1000;let last=null;
+    ctx.strokeStyle='#80dabb';ctx.fillStyle='#80dabb';ctx.lineWidth=2*devicePixelRatio;ctx.beginPath();
+    for(const [ts,v] of pts){if(v===null){last=null;continue}const x=w*(1-(end-ts)/span),y=h-(h-14)*((v-lo)/(hi-lo||1))-7;
+      if(last===null||ts-last>Math.max(30,span/60))ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.fillRect(x-1,y-1,2,2);last=ts}
+    ctx.stroke();el('reading').textContent='Min '+lo.toFixed(1)+' · Max '+hi.toFixed(1)+' · '+vals.length+' displayed samples';
+  }catch(e){if(tag===seq)el('reading').textContent='History unavailable'}
+}
+async function poll(){
+  try{
+    const d=await fetchData('/api/live'), items=Object.entries(d.sensors).sort(([a],[b])=>a.localeCompare(b));
+    el('connection').textContent='Host sample '+(d.host_sample?new Date(d.host_sample*1000).toLocaleTimeString():'pending');
+    el('safe').textContent=(d.maximum_required?'Maximum cooling required · ':'')+d.failsafe+(d.controller?.tach_flag?' · AUX: '+d.controller.tach_flag+' ('+d.controller.rpm+' raw RPM)':'');
+    el('status').textContent=d.mode+' · Guest telemetry '+d.guest;
+    el('alarmTitle').textContent=d.alarms.length+' active alarms';
+    el('alarms').replaceChildren(...d.alarms.map(s=>{const li=document.createElement('li');li.textContent=s;return li}));
+    el('rows').replaceChildren(...items.map(([k,r])=>{const tr=document.createElement('tr');
+      for(const s of [r.label,r.device,r.metric,r.availability==='unsupported'?'Unavailable (unsupported)':r.value===null?'Unavailable':r.value+' '+r.unit]){
+        const td=document.createElement('td');td.textContent=s;tr.append(td)}return tr}));
+    const id=JSON.stringify(items.map(([k])=>k));if(id!==keys){const prev=el('metric').value;keys=id;
+      el('metric').replaceChildren(...items.map(([k,r])=>new Option(r.label+' · '+r.device+' · '+r.metric+' ('+r.unit+')',k)));
+      if(items.some(([k])=>k===prev))el('metric').value=prev; lastHistory=0}
+    if(Date.now()-lastHistory>10000){lastHistory=Date.now();history()}
+  }catch(e){el('connection').textContent='Disconnected · readings stale';el('safe').textContent='Current cooling state unknown';el('status').textContent='Monitoring service unavailable';el('alarmTitle').textContent='Live sensor health unknown';el('alarms').replaceChildren();el('rows').replaceChildren()}
+  setTimeout(poll,1000)
+}
+el('metric').onchange=el('hours').onchange=history;poll();
+</script></html>

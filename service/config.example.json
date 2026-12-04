@@ -1,0 +1,13 @@
+{
+  "mode": "monitor",
+  "listen": "0.0.0.0",
+  "port": 9443,
+  "interval_seconds": 10,
+  "stale_seconds": 30,
+  "retention_days": 7,
+  "guest_ttl_seconds": 5,
+  "expected_gpu_uuids": ["GPU-REPLACE-WITH-P100-UUID", "GPU-REPLACE-WITH-SECOND-GPU-UUID"],
+  "expected_gpus": ["P100", "RTX A400"],
+  "thresholds_c": {"cpu": 80, "ambient": 38, "nvme": 70, "gpu": 75},
+  "fan_min_rpm": {"CPU0 Fan": 400, "Rear Chassis Fan0": 400, "Front Chassis Fan0": 250, "Memory Fan0": 350, "Memory Fan1": 350, "Aux Fan": 600}
+}

@@ -1,0 +1,100 @@
+OK min=25 offline=100 hyst=2 curve=25,25,30,40,50,60,75,90,100
+10:42:31 100 OK MANUAL NONE req=100 applied=100 uptime_ms=144518 temp=28 age_ms=999 reset_flags=5 rpm=4140 tempC=28 fault=0
+10:42:31 100 OK MANUAL NONE req=100 applied=100 uptime_ms=145246 temp=29 age_ms=724 reset_flags=5 rpm=4140 tempC=29 fault=0
+10:42:32 100 OK MANUAL NONE req=100 applied=100 uptime_ms=145974 temp=28 age_ms=449 reset_flags=5 rpm=4152 tempC=28 fault=0
+10:42:33 100 OK MANUAL NONE req=100 applied=100 uptime_ms=146701 temp=28 age_ms=172 reset_flags=5 rpm=4152 tempC=28 fault=0
+10:42:34 100 OK MANUAL NONE req=100 applied=100 uptime_ms=147426 temp=28 age_ms=897 reset_flags=5 rpm=4140 tempC=28 fault=0
+10:42:34 100 OK MANUAL NONE req=100 applied=100 uptime_ms=148152 temp=28 age_ms=619 reset_flags=5 rpm=4140 tempC=28 fault=0
+10:42:35 100 OK MANUAL NONE req=100 applied=100 uptime_ms=148878 temp=28 age_ms=342 reset_flags=5 rpm=4126 tempC=28 fault=0
+10:42:36 100 OK MANUAL NONE req=100 applied=100 uptime_ms=149605 temp=28 age_ms=66 reset_flags=5 rpm=4126 tempC=28 fault=0
+10:42:37 100 OK MANUAL NONE req=100 applied=100 uptime_ms=150329 temp=28 age_ms=790 reset_flags=5 rpm=4137 tempC=28 fault=0
+10:42:37 100 OK MANUAL NONE req=100 applied=100 uptime_ms=151056 temp=28 age_ms=513 reset_flags=5 rpm=4137 tempC=28 fault=0
+10:42:38 100 OK MANUAL NONE req=100 applied=100 uptime_ms=151785 temp=28 age_ms=238 reset_flags=5 rpm=4137 tempC=28 fault=0
+10:42:39 100 OK MANUAL NONE req=100 applied=100 uptime_ms=152509 temp=28 age_ms=962 reset_flags=5 rpm=4137 tempC=28 fault=0
+10:42:39 100 OK MANUAL NONE req=100 applied=100 uptime_ms=153238 temp=28 age_ms=689 reset_flags=5 rpm=4132 tempC=28 fault=0
+10:42:40 100 OK MANUAL NONE req=100 applied=100 uptime_ms=153965 temp=28 age_ms=412 reset_flags=5 rpm=4132 tempC=28 fault=0
+10:42:40 75 OK MANUAL NONE req=75 applied=100 uptime_ms=153987 temp=28 age_ms=434 reset_flags=5 rpm=4132 tempC=28 fault=0
+10:42:41 75 OK MANUAL NONE req=75 applied=97 uptime_ms=154714 temp=29 age_ms=157 reset_flags=5 rpm=4076 tempC=29 fault=0
+10:42:42 75 OK MANUAL NONE req=75 applied=93 uptime_ms=155435 temp=29 age_ms=878 reset_flags=5 rpm=4076 tempC=29 fault=0
+10:42:42 75 OK MANUAL NONE req=75 applied=90 uptime_ms=156162 temp=28 age_ms=601 reset_flags=5 rpm=3858 tempC=28 fault=0
+10:42:43 75 OK MANUAL NONE req=75 applied=86 uptime_ms=156889 temp=29 age_ms=325 reset_flags=5 rpm=3858 tempC=29 fault=0
+10:42:44 75 OK MANUAL NONE req=75 applied=82 uptime_ms=157617 temp=28 age_ms=50 reset_flags=5 rpm=7407 tempC=28 fault=0
+10:42:45 75 OK MANUAL NONE req=75 applied=79 uptime_ms=158340 temp=28 age_ms=773 reset_flags=5 rpm=7407 tempC=28 fault=0
+10:42:45 75 OK MANUAL NONE req=75 applied=75 uptime_ms=159066 temp=28 age_ms=495 reset_flags=5 rpm=3478 tempC=28 fault=0
+10:42:46 75 OK MANUAL NONE req=75 applied=75 uptime_ms=159794 temp=28 age_ms=220 reset_flags=5 rpm=3478 tempC=28 fault=0
+10:42:47 75 OK MANUAL NONE req=75 applied=75 uptime_ms=160516 temp=28 age_ms=942 reset_flags=5 rpm=3386 tempC=28 fault=0
+10:42:47 75 OK MANUAL NONE req=75 applied=75 uptime_ms=161243 temp=28 age_ms=665 reset_flags=5 rpm=3386 tempC=28 fault=0
+10:42:48 75 OK MANUAL NONE req=75 applied=75 uptime_ms=161969 temp=28 age_ms=388 reset_flags=5 rpm=3399 tempC=28 fault=0
+10:42:49 75 OK MANUAL NONE req=75 applied=75 uptime_ms=162695 temp=28 age_ms=111 reset_flags=5 rpm=3399 tempC=28 fault=0
+10:42:50 75 OK MANUAL NONE req=75 applied=75 uptime_ms=163418 temp=28 age_ms=834 reset_flags=5 rpm=3382 tempC=28 fault=0
+10:42:50 75 OK MANUAL NONE req=75 applied=75 uptime_ms=164145 temp=28 age_ms=556 reset_flags=5 rpm=3382 tempC=28 fault=0
+10:42:51 75 OK MANUAL NONE req=75 applied=75 uptime_ms=164874 temp=28 age_ms=282 reset_flags=5 rpm=3386 tempC=28 fault=0
+10:42:52 75 OK MANUAL NONE req=75 applied=75 uptime_ms=165597 temp=28 age_ms=1005 reset_flags=5 rpm=3386 tempC=28 fault=0
+10:42:53 75 OK MANUAL NONE req=75 applied=75 uptime_ms=166325 temp=28 age_ms=730 reset_flags=5 rpm=3382 tempC=28 fault=0
+10:42:53 75 OK MANUAL NONE req=75 applied=75 uptime_ms=167052 temp=29 age_ms=453 reset_flags=5 rpm=3382 tempC=29 fault=0
+10:42:54 75 OK MANUAL NONE req=75 applied=75 uptime_ms=167780 temp=28 age_ms=177 reset_flags=5 rpm=6810 tempC=28 fault=0
+10:42:55 75 OK MANUAL NONE req=75 applied=75 uptime_ms=168502 temp=28 age_ms=899 reset_flags=5 rpm=6810 tempC=28 fault=0
+10:42:55 50 OK MANUAL NONE req=50 applied=75 uptime_ms=168523 temp=28 age_ms=920 reset_flags=5 rpm=6810 tempC=28 fault=0
+10:42:55 50 OK MANUAL NONE req=50 applied=72 uptime_ms=169250 temp=29 age_ms=644 reset_flags=5 rpm=3368 tempC=29 fault=0
+10:42:56 50 OK MANUAL NONE req=50 applied=68 uptime_ms=169977 temp=28 age_ms=367 reset_flags=5 rpm=3368 tempC=28 fault=0
+10:42:57 50 OK MANUAL NONE req=50 applied=65 uptime_ms=170704 temp=29 age_ms=92 reset_flags=5 rpm=3167 tempC=29 fault=0
+10:42:58 50 OK MANUAL NONE req=50 applied=61 uptime_ms=171427 temp=29 age_ms=815 reset_flags=5 rpm=3167 tempC=29 fault=0
+10:42:58 50 OK MANUAL NONE req=50 applied=57 uptime_ms=172155 temp=28 age_ms=538 reset_flags=5 rpm=2939 tempC=28 fault=0
+10:42:59 50 OK MANUAL NONE req=50 applied=54 uptime_ms=172882 temp=28 age_ms=259 reset_flags=5 rpm=2939 tempC=28 fault=0
+10:43:00 50 OK MANUAL NONE req=50 applied=50 uptime_ms=173606 temp=28 age_ms=983 reset_flags=5 rpm=2659 tempC=28 fault=0
+10:43:01 50 OK MANUAL NONE req=50 applied=50 uptime_ms=174332 temp=29 age_ms=705 reset_flags=5 rpm=2659 tempC=29 fault=0
+10:43:01 50 OK MANUAL NONE req=50 applied=50 uptime_ms=175058 temp=29 age_ms=428 reset_flags=5 rpm=2525 tempC=29 fault=0
+10:43:02 50 OK MANUAL NONE req=50 applied=50 uptime_ms=175784 temp=29 age_ms=151 reset_flags=5 rpm=2525 tempC=29 fault=0
+10:43:03 50 OK MANUAL NONE req=50 applied=50 uptime_ms=176508 temp=29 age_ms=875 reset_flags=5 rpm=2524 tempC=29 fault=0
+10:43:03 50 OK MANUAL NONE req=50 applied=50 uptime_ms=177235 temp=29 age_ms=599 reset_flags=5 rpm=2524 tempC=29 fault=0
+10:43:04 50 OK MANUAL NONE req=50 applied=50 uptime_ms=177963 temp=29 age_ms=322 reset_flags=5 rpm=2519 tempC=29 fault=0
+10:43:05 50 OK MANUAL NONE req=50 applied=50 uptime_ms=178689 temp=29 age_ms=44 reset_flags=5 rpm=2519 tempC=29 fault=0
+10:43:06 50 OK MANUAL NONE req=50 applied=50 uptime_ms=179412 temp=29 age_ms=767 reset_flags=5 rpm=2526 tempC=29 fault=0
+10:43:06 50 OK MANUAL NONE req=50 applied=50 uptime_ms=180140 temp=29 age_ms=491 reset_flags=5 rpm=2526 tempC=29 fault=0
+10:43:07 50 OK MANUAL NONE req=50 applied=50 uptime_ms=180868 temp=29 age_ms=216 reset_flags=5 rpm=2518 tempC=29 fault=0
+10:43:08 50 OK MANUAL NONE req=50 applied=50 uptime_ms=181590 temp=29 age_ms=938 reset_flags=5 rpm=2518 tempC=29 fault=0
+10:43:09 50 OK MANUAL NONE req=50 applied=50 uptime_ms=182316 temp=29 age_ms=661 reset_flags=5 rpm=2523 tempC=29 fault=0
+10:43:09 50 OK MANUAL NONE req=50 applied=50 uptime_ms=183042 temp=29 age_ms=384 reset_flags=5 rpm=2523 tempC=29 fault=0
+10:43:09 25 OK MANUAL NONE req=25 applied=50 uptime_ms=183064 temp=29 age_ms=406 reset_flags=5 rpm=2523 tempC=29 fault=0
+10:43:10 25 OK MANUAL NONE req=25 applied=47 uptime_ms=183791 temp=29 age_ms=128 reset_flags=5 rpm=2487 tempC=29 fault=0
+10:43:11 25 OK MANUAL NONE req=25 applied=43 uptime_ms=184514 temp=29 age_ms=851 reset_flags=5 rpm=2487 tempC=29 fault=0
+10:43:11 25 OK MANUAL NONE req=25 applied=40 uptime_ms=185241 temp=29 age_ms=574 reset_flags=5 rpm=2217 tempC=29 fault=0
+10:43:12 25 OK MANUAL NONE req=25 applied=36 uptime_ms=185968 temp=29 age_ms=299 reset_flags=5 rpm=2217 tempC=29 fault=0
+10:43:13 25 OK MANUAL NONE req=25 applied=32 uptime_ms=186692 temp=29 age_ms=1023 reset_flags=5 rpm=1885 tempC=29 fault=0
+10:43:14 25 OK MANUAL NONE req=25 applied=29 uptime_ms=187419 temp=29 age_ms=746 reset_flags=5 rpm=1885 tempC=29 fault=0
+10:43:14 25 OK MANUAL NONE req=25 applied=25 uptime_ms=188145 temp=29 age_ms=466 reset_flags=5 rpm=1600 tempC=29 fault=0
+10:43:15 25 OK MANUAL NONE req=25 applied=25 uptime_ms=188871 temp=29 age_ms=188 reset_flags=5 rpm=1600 tempC=29 fault=0
+10:43:16 25 OK MANUAL NONE req=25 applied=25 uptime_ms=189594 temp=29 age_ms=911 reset_flags=5 rpm=1355 tempC=29 fault=0
+10:43:17 25 OK MANUAL NONE req=25 applied=25 uptime_ms=190321 temp=29 age_ms=634 reset_flags=5 rpm=1355 tempC=29 fault=0
+10:43:17 25 OK MANUAL NONE req=25 applied=25 uptime_ms=191049 temp=29 age_ms=360 reset_flags=5 rpm=1338 tempC=29 fault=0
+10:43:18 25 OK MANUAL NONE req=25 applied=25 uptime_ms=191776 temp=29 age_ms=80 reset_flags=5 rpm=1338 tempC=29 fault=0
+10:43:19 25 OK MANUAL NONE req=25 applied=25 uptime_ms=192500 temp=29 age_ms=804 reset_flags=5 rpm=1336 tempC=29 fault=0
+10:43:19 25 OK MANUAL NONE req=25 applied=25 uptime_ms=193228 temp=29 age_ms=529 reset_flags=5 rpm=1336 tempC=29 fault=0
+10:43:20 25 OK MANUAL NONE req=25 applied=25 uptime_ms=193956 temp=29 age_ms=253 reset_flags=5 rpm=1338 tempC=29 fault=0
+10:43:21 25 OK MANUAL NONE req=25 applied=25 uptime_ms=194679 temp=29 age_ms=976 reset_flags=5 rpm=1338 tempC=29 fault=0
+10:43:22 25 OK MANUAL NONE req=25 applied=25 uptime_ms=195406 temp=29 age_ms=700 reset_flags=5 rpm=1336 tempC=29 fault=0
+10:43:22 25 OK MANUAL NONE req=25 applied=25 uptime_ms=196131 temp=29 age_ms=419 reset_flags=5 rpm=1336 tempC=29 fault=0
+10:43:23 25 OK MANUAL NONE req=25 applied=25 uptime_ms=196859 temp=29 age_ms=144 reset_flags=5 rpm=1335 tempC=29 fault=0
+10:43:24 25 OK MANUAL NONE req=25 applied=25 uptime_ms=197583 temp=29 age_ms=868 reset_flags=5 rpm=1335 tempC=29 fault=0
+10:43:24 silent rpm=1335 tempC=29 fault=0
+10:43:25 silent rpm=1334 tempC=29 fault=0
+10:43:25 silent rpm=1334 tempC=29 fault=0
+10:43:26 silent rpm=1333 tempC=29 fault=0
+10:43:27 silent rpm=1333 tempC=29 fault=0
+10:43:27 silent rpm=1335 tempC=29 fault=0
+10:43:28 silent rpm=1335 tempC=29 fault=0
+10:43:29 silent rpm=3699 tempC=29 fault=0
+10:43:29 silent rpm=3699 tempC=29 fault=0
+10:43:30 silent rpm=8174 tempC=29 fault=0
+10:43:31 silent rpm=8174 tempC=29 fault=0
+10:43:32 silent rpm=8287 tempC=29 fault=0
+10:43:32 silent rpm=8287 tempC=29 fault=0
+10:43:33 silent rpm=4132 tempC=29 fault=0
+10:43:34 silent rpm=4132 tempC=29 fault=0
+10:43:34 silent rpm=4129 tempC=29 fault=0
+10:43:35 silent rpm=4129 tempC=29 fault=0
+10:43:36 silent rpm=4137 tempC=29 fault=0
+10:43:36 silent rpm=4137 tempC=29 fault=0
+10:43:37 silent rpm=4140 tempC=29 fault=0
+OK FAILSAFE STALE req=100 applied=100 uptime_ms=211683 temp=-1 age_ms=-1 reset_flags=5
+restore OK OK FAILSAFE HOST req=100 applied=100 uptime_ms=211699 temp=-1 age_ms=-1 reset_flags=5

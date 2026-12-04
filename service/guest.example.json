@@ -1,0 +1,1 @@
+{"endpoint":"https://HOST-IP:9443/api/telemetry","interval_seconds":1,"ca_file":"/etc/gpu-thermal-manager/host.crt","p100_pci_bdf":"0000:01:00.0","gpu_uuid":"GPU-REPLACE-WITH-P100-UUID"}

@@ -1,0 +1,22 @@
+{
+  "timestamp": 1796056181.9883988,
+  "devices": [
+    {
+      "uuid": "GPU-P100",
+      "name": "Tesla P100-PCIE-16GB",
+      "temperature": 33,
+      "power": 34.317,
+      "utilization": 0
+    },
+    {
+      "uuid": "GPU-A400",
+      "name": "NVIDIA RTX A400",
+      "temperature": 39,
+      "power": null,
+      "utilization": 5
+    }
+  ],
+  "errors": [
+    "GPU-A400 power rc=3"
+  ]
+}
