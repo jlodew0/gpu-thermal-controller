@@ -10,7 +10,7 @@ python -B scripts/project.py size
 python -B scripts/project.py list
 ```
 
-Setup downloads and verifies SHA-256 for each archive, then extracts into `.tools/`. Exact URLs, digests and versions are in [setup.py](scripts/setup.py). Later builds and tests run offline. Build scratch files and compiler temporary files use `build/`. Rebuild cleans that generated directory. The ELF, linker map and production HEX are `build/fan.elf`, `build/fan.map` and `build/fan.hex`. The build enforces the board package's 29,696-byte application and 2,048-byte static SRAM limits.
+Setup downloads and verifies SHA-256 for each archive, then extracts into `.tools/`. Exact URLs, digests and versions are in [setup.py](../scripts/setup.py). Later builds and tests run offline. Build scratch files and compiler temporary files use `build/`. Rebuild cleans that generated directory. The ELF, linker map and production HEX are `build/fan.elf`, `build/fan.map` and `build/fan.hex`. The build enforces the board package's 29,696-byte application and 2,048-byte static SRAM limits.
 
 | Tool | Version and use |
 |---|---|

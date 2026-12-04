@@ -78,15 +78,38 @@ boundary.
   NVML-telemetry-loss incident: see
   [docs/TELEMETRY-RECOVERY.md](TELEMETRY-RECOVERY.md).
 
-## 5. What is and is not established
+## 5. Physically validated vs. software-only tested
 
-| Established | Not established |
+The two categories are kept separate on purpose: physical evidence
+comes from the operator's hardware; software-only tests prove the logic
+but say nothing about the electrical/thermal behavior.
+
+### Physically validated (operator hardware)
+
+| Established | Evidence |
 | --- | --- |
-| Duty→RPM response of the installed blower (table above) | Safe airflow at any duty without live temperature supervision |
-| Failsafe full-cooling on link/stale/UART/HOST/CRITICAL faults | Gate waveform through reset; crystal-failure recovery (analysis only) |
-| Watchdog reboot timing through the installed bootloader | Header current capacity, MOSFET edge quality at the gate |
-| Tach plausibility guard behavior on real anomalies | 5-minute sustained-load qualification |
-| NVML loss → full cooling → recovery to AUTOMATIC | Behavior with other GPUs, hosts, hypervisors or tach providers |
+| Duty→RPM response of the installed blower (100/75/50/25 % → 4137/3386/2523/1336 RPM) | `evidence/installed-pwm-20261201-retry.log` |
+| Failsafe full-cooling on link/stale/UART/HOST/CRITICAL faults | installed logs + `evidence/p100-supervised-*.jsonl` |
+| Watchdog reboot ≈1.011 s through the installed bootloader | `docs/TEST-RESULTS.md` (wdt logs) |
+| Supervised load runs: curve tracking to 66 %, tach-guard trips, recovery to AUTOMATIC | `evidence/p100-supervised-*.jsonl`, `evidence/aux-*.jsonl` |
+| NVML telemetry loss → full cooling → recovery ladder | `docs/TELEMETRY-RECOVERY.md` |
+| Service auth matrix, live telemetry pipeline, 1 Hz sender cadence | monitoring commissioning evidence |
+
+### Software-only tests (no hardware claim)
+
+| Suite | Environment | Result (release verification run) |
+| --- | --- | --- |
+| Native firmware tests — controller states, frame parser, timer arithmetic, PWM assertions, production + watchdog-bench builds | MSVC, Windows | pass ×2 (exit 0) |
+| Python service suite — 23 tests: monitor, guest packets, sender recovery, hwmon renumbering, PWM supervisor, tachometer guard, TLS integration, NVML sampler (fake sysfs) | Ubuntu 26.04 (isolated `/tmp` copy; production services untouched) | 23/23 OK |
+| Serial host-adapter tests (Bridge/frame logic) | part of the 23-test suite | pass |
+
+### Not established
+
+- Safe airflow at any duty without live temperature supervision.
+- Gate waveform through reset; crystal-failure recovery (analysis only).
+- Header current capacity; MOSFET edge quality at the gate.
+- 5-minute sustained-load qualification.
+- Any behavior with other GPUs, hosts, hypervisors or tach providers.
 
 Relevant raw logs: `evidence/installed-pwm-20261201*.log`,
 `evidence/p100-supervised-*.jsonl`, `evidence/aux-*.jsonl/json`.
