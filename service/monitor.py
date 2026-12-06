@@ -70,6 +70,10 @@ class Guest:
                 if key not in gpu or gpu[key] is not None and (not finite(gpu[key]) or not lo <= gpu[key] <= hi):
                     raise ValueError("Invalid " + key)
         with self.lock:
+            # Validate the whole packet before committing anything: a
+            # rejected packet must never alter GPU ownership or the
+            # source slot (a later device or the ordering check could
+            # otherwise leave a partial, false reservation behind).
             for gpu in devices:
                 uuid = gpu["uuid"]
                 owner = self.owner.get(uuid)
@@ -77,10 +81,11 @@ class Guest:
                     slot = self.sources.get(owner)
                     if slot is not None and clock < slot["deadline"]:
                         raise ValueError("Conflicting identity for " + uuid)
-                self.owner[uuid] = source
             slot = self.sources.get(source)
             if slot is not None and clock < slot["deadline"] and ts <= slot["last"]["timestamp"]:
                 raise ValueError("Out-of-order telemetry")
+            for gpu in devices:
+                self.owner[gpu["uuid"]] = source
             self.sources[source] = {
                 "last": data,
                 "deadline": clock + self.ttl - max(0, now - ts),

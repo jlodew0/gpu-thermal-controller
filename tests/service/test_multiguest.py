@@ -12,12 +12,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "service"))
 from monitor import Guest
-import p100_pwm
 from p100_pwm import demand
 
 P100 = "GPU-a4a07cdf-f312-ed05-5f24-e4ffa76c0cb8"
 A400 = "GPU-97becc27-1cfa-d29e-fc01-4e68e6b081a5"
-p100_pwm.UUID = P100
 
 
 def packet(ts, uuid, temp, source):
@@ -143,7 +141,7 @@ class ZoneSeparation(unittest.TestCase):
                        "devices": [a400_gpu]}, now=100, clock=10.2)
         state, sample = guest.gpu(P100, clock=11)
         self.assertEqual(state, "fresh")
-        reason, temp = demand(sample, 101, 100, 2520, 0, True)
+        reason, temp = demand(sample, 101, 100, 2520, 0, True, P100)
         self.assertEqual((reason, temp), ("", 60))
 
     def test_missing_stale_invalid_p100_keeps_full_failsafe(self):
@@ -152,23 +150,23 @@ class ZoneSeparation(unittest.TestCase):
         guest.receive(packet(100, A400, 44, "vm100"), now=100, clock=10)
         state, sample = guest.gpu(P100, clock=11)
         self.assertEqual(state, "never received")
-        self.assertTrue(demand(None, 101, 100, 2520, 0, True)[0])
+        self.assertTrue(demand(None, 101, 100, 2520, 0, True, P100)[0])
         # Stale P100 owner.
         guest.receive(packet(100, P100, 30, "vm110"), now=100, clock=11)
         self.assertEqual(guest.gpu(P100, clock=30)[0], "stale")
-        self.assertTrue(demand(None, 131, 100, 2520, 0, True)[0])
+        self.assertTrue(demand(None, 131, 100, 2520, 0, True, P100)[0])
         # Fresh but invalid temperature.
         guest.receive(packet(135, P100, None, "vm110"), now=135, clock=31)
         state, sample = guest.gpu(P100, clock=32)
         self.assertEqual(state, "fresh")
-        self.assertTrue(demand(sample, 136, 100, 2520, 0, True)[0])
+        self.assertTrue(demand(sample, 136, 100, 2520, 0, True, P100)[0])
 
     def test_p100_zone_runs_while_a400_is_absent(self):
         guest = Guest(5)
         guest.receive(packet(100, P100, 29.2, "vm110"), now=100, clock=10)
         state, sample = guest.gpu(P100, clock=11)
         self.assertEqual(state, "fresh")
-        self.assertEqual(demand(sample, 101, 100, 2520, 0, True), ("", 30))
+        self.assertEqual(demand(sample, 101, 100, 2520, 0, True, P100), ("", 30))
 
 
 if __name__ == "__main__":

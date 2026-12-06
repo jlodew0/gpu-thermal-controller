@@ -35,7 +35,7 @@ def vm_present():
         return False
 
 
-def demand(packet, now, last, rpm, fault, vm):
+def demand(packet, now, last, rpm, fault, vm, uuid=UUID):
     if fault or not 1000 <= rpm <= 5000:
         return "AUX tach or fault", None
     if not vm or packet is None:
@@ -43,7 +43,7 @@ def demand(packet, now, last, rpm, fault, vm):
     ts = packet["timestamp"]
     if ts < last or not 0 <= now-ts < 2.5:
         return "P100 telemetry stale", None
-    matches = [d for d in packet["devices"] if d["uuid"] == UUID]
+    matches = [d for d in packet["devices"] if d["uuid"] == uuid]
     if len(matches) != 1:
         return "P100 identity unavailable", None
     gpu = matches[0]
@@ -149,7 +149,7 @@ class Supervisor:
             _, packet = self.guest.gpu(self.zone_uuid)
             now = time.monotonic()
             feedback, flag = tach.observe(rpm, fault, now, applied)
-            reason, temp = demand(packet,time.time(),last,feedback or 0,fault,vm_present())
+            reason, temp = demand(packet,time.time(),last,feedback or 0,fault,vm_present(),self.zone_uuid)
             # HP caches a reading across polls. Never extend the deadline on
             # a rejected observation, including briefly during a PWM ramp.
             if (tach.quality == "unexplained_high" and
