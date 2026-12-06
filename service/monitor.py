@@ -33,14 +33,37 @@ class Guest:
     :meth:`gpu` so one GPU can never influence another's fan.
     """
 
-    def __init__(self, ttl, allowed_sources=None):
+    def __init__(self, ttl, allowed_sources=None, source_map=None):
         self.ttl = ttl
         self.allowed = set(allowed_sources) if allowed_sources else None
+        # Client IP -> source id: the receiver-side identity. When
+        # configured, the sender-provided "source" field is validated
+        # against this mapping instead of being trusted. The config is
+        # written source-id -> IP and inverted here for IP lookup.
+        self.source_map = ({ip: src for src, ip in source_map.items()}
+                           if source_map else None)
         self.lock = threading.Lock()
         self.sources = {}
         self.owner = {}
 
-    def receive(self, data, now=None, clock=None):
+    def _resolve_source(self, data, source_ip):
+        claimed = data.get("source")
+        if claimed is not None and (not isinstance(claimed, str) or not 1 <= len(claimed) <= 64):
+            raise ValueError("Invalid telemetry source")
+        if self.source_map is not None:
+            if source_ip not in self.source_map:
+                if self.allowed is not None:
+                    raise ValueError("Unauthorized telemetry source")
+                return claimed or "single"
+            source = self.source_map[source_ip]
+            if claimed is not None and claimed != source:
+                raise ValueError("Source identity mismatch")
+            return source
+        if claimed is None:
+            return "single"
+        return claimed
+
+    def receive(self, data, now=None, clock=None, source_ip=None):
         now = time.time() if now is None else now
         clock = time.monotonic() if clock is None else clock
         if not isinstance(data, dict):
@@ -52,11 +75,7 @@ class Guest:
             raise ValueError("Invalid telemetry inventory")
         if any(not isinstance(s, str) or len(s) > 512 for s in errors):
             raise ValueError("Invalid error details")
-        source = data.get("source")
-        if source is None:
-            source = "single"
-        elif not isinstance(source, str) or not 1 <= len(source) <= 64:
-            raise ValueError("Invalid telemetry source")
+        source = self._resolve_source(data, source_ip)
         if self.allowed is not None and source not in self.allowed:
             raise ValueError("Unauthorized telemetry source")
         seen = set()

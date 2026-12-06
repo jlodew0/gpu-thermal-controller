@@ -112,6 +112,38 @@ class MultiGuest(unittest.TestCase):
             guest.receive(packet(100, P100, 30, "vm999"), now=100, clock=10)
         guest.receive(packet(100, P100, 30, "vm110"), now=100, clock=11)
 
+    def test_source_identity_bound_to_client_ip(self):
+        guest = Guest(5, allowed_sources={"vm100", "vm110"},
+                      source_map={"vm100": "192.168.0.5", "vm110": "192.168.0.31"})
+        # A legacy packet without a source field from a mapped IP gets
+        # the mapped identity.
+        guest.receive(packet(100, P100, 30, None), now=100, clock=10,
+                      source_ip="192.168.0.31")
+        self.assertEqual(guest.gpu(P100, clock=11)[0], "fresh")
+        state, merged = guest.current(clock=11)
+        self.assertIn("vm110", merged["sources"])
+        # A sender-provided name is not trusted: claiming a different
+        # source than the IP mapping is rejected.
+        with self.assertRaises(ValueError):
+            guest.receive(packet(101, A400, 44, "vm100"), now=101, clock=12,
+                          source_ip="192.168.0.31")
+        # An unmapped IP is rejected while allow-listing is active.
+        with self.assertRaises(ValueError):
+            guest.receive(packet(102, A400, 44, "vm100"), now=102, clock=13,
+                          source_ip="192.168.0.99")
+        # Mapped source with its correct claim is accepted.
+        guest.receive(packet(103, A400, 44, "vm100"), now=103, clock=14,
+                      source_ip="192.168.0.5")
+        state, merged = guest.current(clock=14)
+        self.assertEqual(sorted(d["uuid"] for d in merged["devices"]), [A400, P100])
+
+    def test_source_map_absent_keeps_field_semantics(self):
+        guest = Guest(5)
+        guest.receive(packet(100, P100, 30, "vm110"), now=100, clock=10,
+                      source_ip="10.0.0.1")
+        state, merged = guest.current(clock=11)
+        self.assertIn("vm110", merged["sources"])
+
     def test_legacy_single_guest_multi_gpu(self):
         guest = Guest(5)
         data = {"timestamp": 100, "errors": [], "devices": [

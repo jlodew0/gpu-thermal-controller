@@ -5,6 +5,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import ssl
 import threading
 from p100_pwm import Supervisor
@@ -24,10 +25,36 @@ def native_gpu_bound():
     return any(read(p / "class").startswith("0x03") for p in driver.glob("*:*"))
 
 
+def expected_sensor_keys(expected, keys, pci_root=Path("/sys/bus/pci/devices")):
+    """Historical sensor keys that may legitimately disappear.
+
+    A key like ``nouveau/<bdf>/temp1/temperature`` recorded while a GPU
+    was host-bound to nouveau stops existing when the card is passed
+    through to a guest (vfio-pci binding exposes no hwmon). Such keys
+    are dropped from the missing set only when the PCI device is
+    currently vfio-bound; every other missing key still alarms.
+    """
+    missing = expected - keys
+    relevant = set()
+    for key in missing:
+        parts = key.split("/")
+        if (len(parts) >= 2 and parts[0] == "nouveau"
+                and re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]", parts[1])):
+            try:
+                driver = (pci_root / parts[1] / "driver").resolve().name
+            except OSError:
+                driver = None
+            if driver == "vfio-pci":
+                continue
+        relevant.add(key)
+    return relevant
+
+
 class Monitor:
     def __init__(self, cfg, store):
         self.cfg, self.store = cfg, store
-        self.guest = Guest(cfg["guest_ttl_seconds"], cfg.get("allowed_sources"))
+        self.guest = Guest(cfg["guest_ttl_seconds"], cfg.get("allowed_sources"),
+                           cfg.get("sources"))
         self.lock = threading.Lock()
         self.host = None
         self.last_alarms = None
@@ -48,8 +75,9 @@ class Monitor:
         if native_gpu_bound():
             packet = sample()
             errors.extend(add_gpus(rows, packet, "local-nvml"))
+        missing = expected_sensor_keys(self.store.expected, keys)
         with self.lock:
-            self.host = (started, clock, rows, self.store.expected - keys, errors)
+            self.host = (started, clock, rows, missing, errors)
         snapshot = self.live()
         self.store.save(snapshot, keys, self.cfg["retention_days"])
         alarms = tuple(sorted(snapshot["alarms"]))
@@ -140,7 +168,8 @@ def handler(monitor, account, token):
                 size = int(self.headers.get("Content-Length", "0"))
                 if not 1 <= size <= 32768:
                     return self.reply(413)
-                monitor.guest.receive(json.loads(self.rfile.read(size)))
+                monitor.guest.receive(json.loads(self.rfile.read(size)),
+                                      source_ip=self.client_address[0])
             except (ValueError, UnicodeError, RecursionError):
                 return self.reply(400)
             return self.reply(204)
