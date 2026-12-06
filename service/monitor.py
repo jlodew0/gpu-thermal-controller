@@ -18,11 +18,26 @@ def finite(x):
 
 
 class Guest:
-    def __init__(self, ttl):
+    """Authenticated guest telemetry registry.
+
+    Holds independent state per source and per GPU so concurrent guests
+    (e.g. one VM per GPU) can publish at the same time without
+    overwriting each other. A GPU is owned by exactly one source while
+    that source is fresh; a conflicting claim is rejected, and a stale
+    owner's GPU can be taken over by another source (guest restart or
+    GPU migration recovery). Sources without a ``source`` field use the
+    legacy ``"single"`` id, preserving the original single-guest,
+    multi-GPU configuration. The merged ``current()`` view is for
+    monitoring only; cooling zones must consume per-GPU samples through
+    :meth:`gpu` so one GPU can never influence another's fan.
+    """
+
+    def __init__(self, ttl, allowed_sources=None):
         self.ttl = ttl
-        self.last = None
-        self.deadline = 0
+        self.allowed = set(allowed_sources) if allowed_sources else None
         self.lock = threading.Lock()
+        self.sources = {}
+        self.owner = {}
 
     def receive(self, data, now=None, clock=None):
         now = time.time() if now is None else now
@@ -36,6 +51,11 @@ class Guest:
             raise ValueError("Invalid telemetry inventory")
         if any(not isinstance(s, str) or len(s) > 512 for s in errors):
             raise ValueError("Invalid error details")
+        source = data.get("source")
+        if not isinstance(source, str) or not 1 <= len(source) <= 64:
+            source = "single"
+        if self.allowed is not None and source not in self.allowed:
+            raise ValueError("Unauthorized telemetry source")
         seen = set()
         for gpu in devices:
             if not isinstance(gpu, dict):
@@ -50,18 +70,60 @@ class Guest:
                 if key not in gpu or gpu[key] is not None and (not finite(gpu[key]) or not lo <= gpu[key] <= hi):
                     raise ValueError("Invalid " + key)
         with self.lock:
-            if self.last and clock < self.deadline and ts <= self.last["timestamp"]:
+            for gpu in devices:
+                uuid = gpu["uuid"]
+                owner = self.owner.get(uuid)
+                if owner is not None and owner != source:
+                    slot = self.sources.get(owner)
+                    if slot is not None and clock < slot["deadline"]:
+                        raise ValueError("Conflicting identity for " + uuid)
+                self.owner[uuid] = source
+            slot = self.sources.get(source)
+            if slot is not None and clock < slot["deadline"] and ts <= slot["last"]["timestamp"]:
                 raise ValueError("Out-of-order telemetry")
-            self.last = data
-            self.deadline = clock + self.ttl - max(0, now - ts)
+            self.sources[source] = {
+                "last": data,
+                "deadline": clock + self.ttl - max(0, now - ts),
+            }
 
     def current(self, clock=None):
+        """Merged monitoring view: every fresh source's devices, errors and
+        the newest timestamp across them. One source's samples can never
+        overwrite or hide another source's GPUs."""
+        clock = time.monotonic() if clock is None else clock
         with self.lock:
-            if self.last is None:
+            fresh = [(source, slot) for source, slot in self.sources.items()
+                     if clock < slot["deadline"]]
+            if not fresh:
+                return ("never received" if not self.sources else "stale"), None
+            devices, errors, sources, ts = [], [], [], None
+            for source, slot in fresh:
+                packet = slot["last"]
+                if ts is None or packet["timestamp"] > ts:
+                    ts = packet["timestamp"]
+                sources.append(source)
+                devices.extend(packet["devices"])
+                errors.extend(packet["errors"])
+            return "fresh", {"timestamp": ts, "devices": devices,
+                             "errors": errors, "sources": sources}
+
+    def gpu(self, uuid, clock=None):
+        """Per-GPU sample for cooling zones: fresh only while the owning
+        source is fresh and still publishes this exact GPU."""
+        clock = time.monotonic() if clock is None else clock
+        with self.lock:
+            owner = self.owner.get(uuid)
+            if owner is None:
                 return "never received", None
-            if (time.monotonic() if clock is None else clock) >= self.deadline:
+            slot = self.sources.get(owner)
+            if slot is None or clock >= slot["deadline"]:
                 return "stale", None
-            return "fresh", self.last
+            packet = slot["last"]
+            matches = [d for d in packet["devices"] if d["uuid"] == uuid]
+            if len(matches) != 1:
+                return "identity unavailable", None
+            return "fresh", {"timestamp": packet["timestamp"], "devices": matches,
+                             "errors": packet["errors"]}
 
 
 def add_gpus(rows, packet, source):

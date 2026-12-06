@@ -103,8 +103,17 @@ class Tachometer:
 
 
 class Supervisor:
-    def __init__(self, guest):
+    def __init__(self, guest, zones=None):
         self.guest = guest
+        if zones is None:
+            # Back-compat: the validated single-zone site layout. The
+            # UUID/port environment check still guards run().
+            self.zone_uuid = UUID
+        else:
+            aux = [z for z in zones if z.get("fan") == "Aux Fan"]
+            if len(aux) != 1 or not isinstance(aux[0].get("gpu_uuid"), str) or not aux[0]["gpu_uuid"]:
+                raise ValueError("Exactly one Aux Fan cooling zone with a gpu_uuid is required")
+            self.zone_uuid = aux[0]["gpu_uuid"]
         self.last = (0, "Controller starting", None, None, None, None, "", 0, "unavailable")
 
     def publish(self, reason, status=None, rpm=None, fault=None, filtered=None, flag="", high_count=0, quality="unavailable"):
@@ -135,7 +144,9 @@ class Supervisor:
             if c.send("CONFIG") != CONFIG:
                 raise ValueError("PWM configuration changed")
             rpm, fault = aux()
-            _, packet = self.guest.current()
+            # Only the zone's own GPU may influence this blower: a
+            # per-GPU sample ignores every other GPU and source.
+            _, packet = self.guest.gpu(self.zone_uuid)
             now = time.monotonic()
             feedback, flag = tach.observe(rpm, fault, now, applied)
             reason, temp = demand(packet,time.time(),last,feedback or 0,fault,vm_present())

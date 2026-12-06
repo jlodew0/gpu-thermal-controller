@@ -133,8 +133,8 @@ class Monitoring(unittest.TestCase):
             self.assertTrue(mon.live()["maximum_required"])
             mon.guest.receive(packet(time.time()))
             self.assertTrue(any(k.startswith("guest/") for k in mon.live()["sensors"]))
-            mon.guest.deadline = time.monotonic()-1
-            result = mon.live()
+            with patch("monitor.time.monotonic", return_value=time.monotonic() + 60):
+                result = mon.live()
             self.assertEqual(result["guest"], "stale")
             self.assertFalse(any(k.startswith("guest/") for k in result["sensors"]))
             self.assertTrue(any("P100" in alarm for alarm in result["alarms"]))

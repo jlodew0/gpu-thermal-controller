@@ -36,14 +36,17 @@ def main():
     uuid = cfg.get("gpu_uuid", "")
     if not isinstance(uuid, str) or not re.fullmatch(r"GPU-[a-fA-F0-9-]{8,64}", uuid):
         raise ValueError("Missing or invalid gpu_uuid in guest.json")
+    source = cfg.get("source", "single")
+    if not isinstance(source, str) or not 1 <= len(source) <= 64:
+        raise ValueError("Invalid telemetry source in guest.json")
     with closing(owner_samples(bdf, uuid)) as stream:
-        publish(cfg["endpoint"], token, interval, client, stream)
+        publish(cfg["endpoint"], token, interval, client, stream, source)
 
 
-def publish(endpoint, token, interval, client, stream):
+def publish(endpoint, token, interval, client, stream, source="single"):
     failures = 0
     while True:
-        packet = next(stream)
+        packet = dict(next(stream), source=source)
         started = time.monotonic()
         message = request.Request(endpoint, data=json.dumps(packet, allow_nan=False).encode(),
                                   headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})

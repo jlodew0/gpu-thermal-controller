@@ -38,7 +38,7 @@ class PWM(unittest.TestCase):
             return "OK"
         client.send.side_effect=send
         gpu=dict(uuid=UUID,temperature=30,utilization=0)
-        guest.current.side_effect=[("fresh",dict(timestamp=t,devices=[gpu])) for t in (100,100.5,101,101)]+[("stale",None)]
+        guest.gpu.side_effect=[("fresh",dict(timestamp=t,devices=[gpu])) for t in (100,100.5,101,101)]+[("stale",None)]
         with patch("p100_pwm.time.time",return_value=101), patch("p100_pwm.time.sleep",side_effect=[None]*4+[KeyboardInterrupt]), patch("p100_pwm.aux",return_value=(4100,0)), patch("p100_pwm.vm_present",return_value=True), self.assertRaises(KeyboardInterrupt):
             Supervisor(guest).session(client)
         self.assertEqual(commands[:6], ["FAULT", "MIN 35", "OFFLINE 100", "HYST 2",

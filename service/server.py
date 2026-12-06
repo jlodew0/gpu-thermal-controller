@@ -27,11 +27,18 @@ def native_gpu_bound():
 class Monitor:
     def __init__(self, cfg, store):
         self.cfg, self.store = cfg, store
-        self.guest = Guest(cfg["guest_ttl_seconds"])
+        self.guest = Guest(cfg["guest_ttl_seconds"], cfg.get("allowed_sources"))
         self.lock = threading.Lock()
         self.host = None
         self.last_alarms = None
-        self.pwm = Supervisor(self.guest) if cfg.get("p100_pwm_enabled") is True else None
+        if cfg.get("p100_pwm_enabled") is True:
+            zones = cfg.get("cooling_zones")
+            if zones is None:
+                zones = [{"fan": "Aux Fan",
+                          "gpu_uuid": os.environ.get("GPU_THERMAL_P100_UUID", "")}]
+            self.pwm = Supervisor(self.guest, zones)
+        else:
+            self.pwm = None
 
     def poll(self):
         started, clock = time.time(), time.monotonic()
