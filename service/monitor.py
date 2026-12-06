@@ -51,10 +51,12 @@ class Guest:
         if claimed is not None and (not isinstance(claimed, str) or not 1 <= len(claimed) <= 64):
             raise ValueError("Invalid telemetry source")
         if self.source_map is not None:
+            # Enforcement mode: only mapped client IPs may publish, and
+            # the sender-provided source field must agree with the
+            # mapping (or be absent). Unmapped IPs cannot claim a
+            # mapped identity even with the shared bearer credential.
             if source_ip not in self.source_map:
-                if self.allowed is not None:
-                    raise ValueError("Unauthorized telemetry source")
-                return claimed or "single"
+                raise ValueError("Unauthorized telemetry source")
             source = self.source_map[source_ip]
             if claimed is not None and claimed != source:
                 raise ValueError("Source identity mismatch")
