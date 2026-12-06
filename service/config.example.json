@@ -9,7 +9,7 @@
   "expected_gpu_uuids": ["GPU-REPLACE-WITH-P100-UUID", "GPU-REPLACE-WITH-SECOND-GPU-UUID"],
   "expected_gpus": ["P100", "RTX A400"],
   "allowed_sources": [],
-  "sources": {"vm100": "192.168.0.5", "vm110": "192.168.0.31"},
+  "sources": {},
   "cooling_zones": [
     {"fan": "Aux Fan", "gpu_uuid": "GPU-REPLACE-WITH-P100-UUID"}
   ],
