@@ -125,6 +125,23 @@ class MultiGuest(unittest.TestCase):
         self.assertEqual(guest.gpu(P100, clock=11)[0], "fresh")
         self.assertEqual(guest.gpu(A400, clock=11)[0], "fresh")
 
+    def test_source_registry_is_bounded(self):
+        from monitor import MAX_SOURCES
+        guest = Guest(5)
+        for i in range(MAX_SOURCES):
+            guest.receive(packet(100 + i * 0.1, P100 if i == 0 else "GPU-0000000%d-0000-0000-0000-00000000000%d" % (i, i),
+                                 None if i == 0 else 30 + i, "vm%02d" % i), now=100, clock=10 + i * 0.1)
+        # A new live source beyond the cap is rejected while all slots
+        # are fresh...
+        with self.assertRaises(ValueError):
+            guest.receive(packet(101, "GPU-00000099-0000-0000-0000-000000000099", 40, "vm99"),
+                          now=101, clock=12)
+        # ...but after the earlier sources expire they are reclaimed and
+        # the same admission succeeds with a bounded registry.
+        guest.receive(packet(200, "GPU-00000099-0000-0000-0000-000000000099", 40, "vm99"),
+                      now=200, clock=100)
+        self.assertLessEqual(len(guest.sources), MAX_SOURCES)
+
 
 class ZoneSeparation(unittest.TestCase):
     def test_a400_samples_never_influence_the_p100_zone(self):

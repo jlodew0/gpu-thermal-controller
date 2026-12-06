@@ -11,6 +11,7 @@ from sensors import FANS
 
 METRICS = {"temperature": ("°C", -60, 200), "power": ("W", 0, 2000), "utilization": ("%", 0, 100)}
 FAILSAFE = "Monitoring only. Automatic maximum-cooling fallback unverified."
+MAX_SOURCES = 8
 
 
 def finite(x):
@@ -70,6 +71,20 @@ class Guest:
                 if key not in gpu or gpu[key] is not None and (not finite(gpu[key]) or not lo <= gpu[key] <= hi):
                     raise ValueError("Invalid " + key)
         with self.lock:
+            # Bound the registry: expired sources are reclaimed (their
+            # packet bodies and ownership entries dropped) before a new
+            # source is admitted, and the live-source count never
+            # exceeds MAX_SOURCES.
+            if source not in self.sources and len(self.sources) >= MAX_SOURCES:
+                expired = [src for src, slot in self.sources.items()
+                           if clock >= slot["deadline"]]
+                for src in expired:
+                    del self.sources[src]
+                for uuid, owner in list(self.owner.items()):
+                    if owner not in self.sources:
+                        del self.owner[uuid]
+                if len(self.sources) >= MAX_SOURCES:
+                    raise ValueError("Too many telemetry sources")
             # Validate the whole packet before committing anything: a
             # rejected packet must never alter GPU ownership or the
             # source slot (a later device or the ordering check could
