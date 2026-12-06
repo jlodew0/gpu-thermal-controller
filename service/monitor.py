@@ -101,6 +101,12 @@ class Guest:
                 raise ValueError("Out-of-order telemetry")
             for gpu in devices:
                 self.owner[gpu["uuid"]] = source
+            # Prune historical bindings this source no longer publishes:
+            # ownership state stays bounded by the current inventory.
+            current = {gpu["uuid"] for gpu in devices}
+            for uuid, owner in list(self.owner.items()):
+                if owner == source and uuid not in current:
+                    del self.owner[uuid]
             self.sources[source] = {
                 "last": data,
                 "deadline": clock + self.ttl - max(0, now - ts),
