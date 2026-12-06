@@ -53,8 +53,10 @@ class Guest:
         if any(not isinstance(s, str) or len(s) > 512 for s in errors):
             raise ValueError("Invalid error details")
         source = data.get("source")
-        if not isinstance(source, str) or not 1 <= len(source) <= 64:
+        if source is None:
             source = "single"
+        elif not isinstance(source, str) or not 1 <= len(source) <= 64:
+            raise ValueError("Invalid telemetry source")
         if self.allowed is not None and source not in self.allowed:
             raise ValueError("Unauthorized telemetry source")
         seen = set()

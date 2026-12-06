@@ -110,7 +110,7 @@ class Supervisor:
             # UUID/port environment check still guards run().
             self.zone_uuid = UUID
         else:
-            aux = [z for z in zones if z.get("fan") == "Aux Fan"]
+            aux = [z for z in zones if isinstance(z, dict) and z.get("fan") == "Aux Fan"]
             if len(aux) != 1 or not isinstance(aux[0].get("gpu_uuid"), str) or not aux[0]["gpu_uuid"]:
                 raise ValueError("Exactly one Aux Fan cooling zone with a gpu_uuid is required")
             self.zone_uuid = aux[0]["gpu_uuid"]
@@ -198,8 +198,8 @@ class Supervisor:
 
     def run(self):
         from p100_serial import Client
-        if not UUID or not PORT:
-            raise ValueError("GPU_THERMAL_P100_UUID and GPU_THERMAL_CONTROLLER_PORT are required")
+        if not self.zone_uuid or not PORT:
+            raise ValueError("A cooling-zone gpu_uuid and GPU_THERMAL_CONTROLLER_PORT are required")
         while True:
             c = None
             try:
